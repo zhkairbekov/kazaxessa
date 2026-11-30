@@ -48,7 +48,29 @@ export function TwitchTheater() {
   const reduceMotion = useReducedMotion();
 
   const isLive = liveStatus.status === "live";
+  const isOffline = !isLoading && liveStatus.status === "offline";
   const parents = playerActive ? buildTwitchParents() : ["localhost"];
+
+  const stageHeadline = isLive
+    ? liveStatus.title || siteConfig.twitch.liveFallbackHeadline
+    : isOffline
+      ? siteConfig.twitch.offlineHeadline
+      : siteConfig.twitch.unknownHeadline;
+
+  const stageCopy = isLive
+    ? siteConfig.twitch.liveFallbackCopy
+    : isOffline
+      ? siteConfig.twitch.offlineCopy
+      : siteConfig.twitch.unknownCopy;
+
+  const stageBackdropSrc =
+    isLive && liveStatus.thumbnailUrl
+      ? liveStatus.thumbnailUrl
+      : siteConfig.twitch.offlineBackdrop;
+
+  const stageBackdropAlt = isLive
+    ? "Превью текущей прямой трансляции kazaxessa на Twitch"
+    : siteConfig.twitch.offlineBackdropAlt;
 
   const parentParams = parents
     .map((host) => `parent=${encodeURIComponent(host)}`)
@@ -163,19 +185,30 @@ export function TwitchTheater() {
                   >
                     <div className="group relative aspect-video w-full overflow-hidden">
                       <Image
-                        src={siteConfig.twitch.offlineBackdrop}
-                        alt={siteConfig.twitch.offlineBackdropAlt}
+                        src={stageBackdropSrc}
+                        alt={stageBackdropAlt}
                         fill
+                        unoptimized={isLive && Boolean(liveStatus.thumbnailUrl)}
                         sizes="(max-width: 1240px) 100vw, 1180px"
-                        className="photo-zoom-subtle object-cover object-[50%_20%] brightness-[0.68] contrast-[1.04] sm:brightness-[0.42]"
+                        className={`photo-zoom-subtle object-cover contrast-[1.04] ${
+                          isLive && liveStatus.thumbnailUrl
+                            ? "object-center brightness-[0.76] sm:brightness-[0.58]"
+                            : "object-[50%_20%] brightness-[0.68] sm:brightness-[0.42]"
+                        }`}
                       />
                       <div
                         aria-hidden="true"
                         className="absolute inset-0 bg-gradient-to-t from-[#0c0a10] via-[#0c0a10]/25 to-[#0c0a10]/15 sm:via-[#0c0a10]/45"
                       />
 
-                      <span className="absolute top-3.5 left-4 z-10 font-script text-[20px] text-[#ebe3f8] sm:top-7 sm:left-8 sm:text-[26px] lg:top-9 lg:left-10">
-                        {isLive ? "эфир уже идёт" : "канал kazaxessa"}
+                      <span className="absolute top-3.5 left-4 z-10 flex items-center gap-2 font-script text-[20px] text-[#ebe3f8] sm:top-7 sm:left-8 sm:text-[26px] lg:top-9 lg:left-10">
+                        {isLive && (
+                          <span
+                            className="h-2 w-2 rounded-full bg-[var(--accent-live)]"
+                            aria-hidden="true"
+                          />
+                        )}
+                        <span>{isLive ? "эфир уже идёт" : "канал kazaxessa"}</span>
                       </span>
 
                       <button
@@ -198,13 +231,11 @@ export function TwitchTheater() {
                       <div className="absolute inset-x-0 bottom-0 z-10 hidden p-7 sm:block lg:p-10">
                         <div className="max-w-[540px]">
                           <h3 className="font-display text-[clamp(1.3rem,2.4vw,1.95rem)] leading-[1.15] font-medium tracking-[-0.02em] text-[var(--fg-chalk)]">
-                            {isLive && liveStatus.title
-                              ? liveStatus.title
-                              : siteConfig.twitch.offlineHeadline}
+                            {stageHeadline}
                           </h3>
 
                           <p className="mt-2.5 max-w-[46ch] text-[14px] leading-[1.58] text-[#c7c0d4] lg:text-[15px]">
-                            {siteConfig.twitch.offlineCopy}
+                            {stageCopy}
                           </p>
 
                           <div className="mt-5 flex flex-wrap items-center gap-3">
@@ -247,12 +278,10 @@ export function TwitchTheater() {
                     {/* Компактная информационная панель под 16:9 на телефоне (< sm) */}
                     <div className="border-t border-[var(--line-dark)] bg-[#13101a] p-4 sm:hidden">
                       <h3 className="font-display text-[17px] leading-[1.25] font-medium tracking-[-0.02em] text-[var(--fg-chalk)]">
-                        {isLive && liveStatus.title
-                          ? liveStatus.title
-                          : siteConfig.twitch.offlineHeadline}
+                        {stageHeadline}
                       </h3>
                       <p className="mt-1.5 text-[13px] leading-[1.55] text-[var(--fg-muted)]">
-                        {siteConfig.twitch.offlineCopy}
+                        {stageCopy}
                       </p>
                       <div className="mt-4 grid grid-cols-2 gap-2.5">
                         <button

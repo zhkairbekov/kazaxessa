@@ -97,6 +97,12 @@ export const siteConfig = {
     channel: "kazaxessa",
     url: "https://www.twitch.tv/kazaxessa",
     sectionHeading: "Прямой эфир",
+    liveFallbackHeadline: "Kazaxessa сейчас в прямом эфире",
+    liveFallbackCopy:
+      "Стрим уже идёт — запускай плеер прямо на сайте или переходи на Twitch, чтобы залететь в чат.",
+    unknownHeadline: "Трансляция на Twitch",
+    unknownCopy:
+      "Открой встроенный плеер прямо здесь — если эфир сейчас идёт, стрим запустится сразу. Анонсы и время старта всегда сначала выходят в Telegram.",
     offlineHeadline: "Сейчас трансляция не идёт",
     offlineCopy:
       "Плеер можно открыть прямо здесь — когда эфир запустится, поток подхватится автоматически. Анонсы и время старта всегда сначала выходят в Telegram.",
