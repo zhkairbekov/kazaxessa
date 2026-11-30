@@ -358,4 +358,12 @@ export const siteConfig = {
       },
     ],
   },
+
+  developer: {
+    label: "Авторская разработка",
+    name: "Каирбеков Жанат — Создатель сайта",
+    href: "https://kairbekoff.netlify.app/",
+    logoSrc: "/images/developer-logo.webp",
+    logoAlt: "Zhanat Kairbekov - Developer",
+  },
 } as const;
