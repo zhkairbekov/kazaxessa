@@ -18,7 +18,7 @@ export function Footer() {
             <div>
               <a
                 href="#top"
-                className="font-display text-[17px] font-semibold tracking-[-0.03em] text-[var(--fg-chalk)]"
+                className="pressable font-display text-[17px] font-semibold tracking-[-0.03em] text-[var(--fg-chalk)] hover:text-[var(--accent-iris)]"
               >
                 {siteConfig.brand.nickname}
               </a>
@@ -31,10 +31,13 @@ export function Footer() {
               type="button"
               onClick={scrollToTop}
               aria-label="Вернуться наверх"
-              className="pressable inline-flex shrink-0 items-center gap-1.5 rounded-[3px] border border-[var(--line-dark-strong)] px-3 py-2 text-[12px] font-medium text-[var(--fg-chalk)] hover:border-[var(--accent-iris)] hover:text-[var(--accent-iris)]"
+              className="group pressable inline-flex shrink-0 items-center gap-1.5 rounded-[3px] border border-[var(--line-dark-strong)] px-3 py-2 text-[12px] font-medium text-[var(--fg-chalk)] hover:border-[var(--accent-iris)] hover:text-[var(--accent-iris)]"
             >
               <span>Наверх</span>
-              <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+              <ArrowUp
+                className="icon-nudge-up h-3.5 w-3.5"
+                aria-hidden="true"
+              />
             </button>
           </div>
 
@@ -47,7 +50,7 @@ export function Footer() {
                 <a
                   key={item.href}
                   href={item.href}
-                  className="w-fit transition-colors hover:text-[var(--fg-chalk)]"
+                  className="link-editorial w-fit hover:text-[var(--fg-chalk)]"
                 >
                   {item.label}
                 </a>
@@ -61,7 +64,7 @@ export function Footer() {
                   href={social.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-fit transition-colors hover:text-[var(--accent-iris)]"
+                  className="link-editorial w-fit hover:text-[var(--accent-iris)]"
                 >
                   {social.name}
                 </a>
@@ -75,7 +78,7 @@ export function Footer() {
           <div className="lg:col-span-3">
             <a
               href="#top"
-              className="font-display text-[17px] font-semibold tracking-[-0.03em] text-[var(--fg-chalk)]"
+              className="pressable font-display text-[17px] font-semibold tracking-[-0.03em] text-[var(--fg-chalk)] hover:text-[var(--accent-iris)]"
             >
               {siteConfig.brand.nickname}
             </a>
@@ -92,7 +95,7 @@ export function Footer() {
               <a
                 key={item.href}
                 href={item.href}
-                className="text-[14px] text-[var(--fg-muted)] transition-colors duration-150 hover:text-[var(--fg-chalk)]"
+                className="link-editorial text-[14px] text-[var(--fg-muted)] hover:text-[var(--fg-chalk)]"
               >
                 {item.label}
               </a>
@@ -107,7 +110,7 @@ export function Footer() {
                   href={social.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-[14px] text-[var(--fg-muted)] transition-colors duration-150 hover:text-[var(--accent-iris)]"
+                  className="link-editorial text-[14px] text-[var(--fg-muted)] hover:text-[var(--accent-iris)]"
                 >
                   {social.name}
                 </a>
@@ -118,10 +121,13 @@ export function Footer() {
               type="button"
               onClick={scrollToTop}
               aria-label="Вернуться наверх"
-              className="pressable inline-flex items-center gap-1.5 rounded-[3px] border border-[var(--line-dark-strong)] px-3.5 py-2 text-[13px] font-medium whitespace-nowrap text-[var(--fg-chalk)] hover:border-[var(--accent-iris)] hover:text-[var(--accent-iris)]"
+              className="group pressable inline-flex items-center gap-1.5 rounded-[3px] border border-[var(--line-dark-strong)] px-3.5 py-2 text-[13px] font-medium whitespace-nowrap text-[var(--fg-chalk)] hover:border-[var(--accent-iris)] hover:text-[var(--accent-iris)]"
             >
               <span>Наверх</span>
-              <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+              <ArrowUp
+                className="icon-nudge-up h-3.5 w-3.5"
+                aria-hidden="true"
+              />
             </button>
           </div>
         </div>
@@ -138,7 +144,7 @@ export function Footer() {
             rel="noopener noreferrer"
             className="group pressable inline-flex w-full items-center gap-3.5 rounded-[3px] border border-[var(--line-dark-strong)] bg-[var(--bg-surface)] px-3.5 py-2.5 hover:border-[var(--accent-iris)] hover:bg-[#1a1624] sm:w-auto"
           >
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-[2px] border border-[var(--line-dark)] bg-[#0d0c10]">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-[2px] border border-[var(--line-dark)] bg-[#0d0c10] transition-colors duration-150 group-hover:border-[var(--accent-iris)]/40">
               <Image
                 src={siteConfig.developer.logoSrc}
                 alt={siteConfig.developer.logoAlt}
@@ -154,7 +160,7 @@ export function Footer() {
               <span className="mt-0.5 inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--fg-chalk)] transition-colors duration-150 group-hover:text-[var(--accent-iris)] sm:text-[14px]">
                 <span className="truncate">{siteConfig.developer.name}</span>
                 <ExternalLink
-                  className="h-3.5 w-3.5 shrink-0 text-[var(--fg-muted)] transition-colors duration-150 group-hover:text-[var(--accent-iris)]"
+                  className="icon-nudge-tr h-3.5 w-3.5 shrink-0 text-[var(--fg-muted)] transition-colors duration-150 group-hover:text-[var(--accent-iris)]"
                   aria-hidden="true"
                 />
               </span>

@@ -26,7 +26,7 @@ export function Hero() {
 
       <div className="relative mx-auto w-full max-w-[1380px] px-4 sm:px-6 md:px-8 lg:my-auto lg:px-12">
         <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-12 md:items-center md:gap-8 lg:gap-6">
-          {/* Текстовая колонка: компактный первый экран на телефоне, 2 колонки уже с планшета (md) */}
+          {/* Текстовая колонка */}
           <div className="relative z-20 md:col-span-6 lg:py-4">
             <div className="hero-stagger hero-stagger-1 flex flex-wrap items-center gap-3">
               <span className="font-script text-[24px] leading-none text-[var(--accent-iris)] sm:text-[28px] lg:text-[32px]">
@@ -36,7 +36,7 @@ export function Hero() {
               {isLive && (
                 <a
                   href="#live"
-                  className="inline-flex items-center gap-2 rounded-[3px] border border-[#e5484d]/45 bg-[#e5484d]/15 px-2.5 py-1 text-xs font-medium text-[#ffd0d1]"
+                  className="pressable inline-flex items-center gap-2 rounded-[3px] border border-[#e5484d]/45 bg-[#e5484d]/15 px-2.5 py-1 text-xs font-medium text-[#ffd0d1] hover:bg-[#e5484d]/25"
                 >
                   <Radio
                     className="h-3.5 w-3.5 text-[var(--accent-live)]"
@@ -56,8 +56,8 @@ export function Hero() {
               </span>
             </h1>
 
-            {/* Мобильный диптих (только < md): 2 живых кадра рядом без пустых чёрных зон, помещается в 1 экран */}
-            <div className="hero-stagger hero-stagger-3 mt-5 grid grid-cols-12 items-stretch gap-2.5 md:hidden">
+            {/* Мобильный диптих (< md) */}
+            <div className="hero-photo-enter mt-5 grid grid-cols-12 items-stretch gap-2.5 md:hidden">
               <div className="relative col-span-8 aspect-[4/3] overflow-hidden rounded-[3px] bg-[var(--bg-surface)]">
                 <Image
                   src={siteConfig.hero.mainPhoto.src}
@@ -101,12 +101,15 @@ export function Hero() {
                 href={siteConfig.hero.primaryCta.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="pressable inline-flex items-center justify-center gap-2 rounded-[3px] bg-[var(--accent-iris)] px-4 py-3 text-[14px] font-semibold text-[#130f1a] hover:bg-[#ceb0ff] sm:px-6 sm:py-3.5 sm:text-[15px]"
+                className="group pressable inline-flex items-center justify-center gap-2 rounded-[3px] bg-[var(--accent-iris)] px-4 py-3 text-[14px] font-semibold text-[#130f1a] hover:bg-[#ceb0ff] sm:px-6 sm:py-3.5 sm:text-[15px]"
               >
                 <span className="whitespace-nowrap">
                   {siteConfig.hero.primaryCta.label}
                 </span>
-                <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <ArrowUpRight
+                  className="icon-nudge-tr h-4 w-4 shrink-0"
+                  aria-hidden="true"
+                />
               </a>
 
               <a
@@ -118,9 +121,9 @@ export function Hero() {
             </div>
           </div>
 
-          {/* Планшет (md) и десктоп (lg/xl): 2-слойная редакционная фотокомпозиция без коллизии с текстом */}
+          {/* Планшет (md) и десктоп (lg/xl) */}
           <div className="relative z-10 hidden md:col-span-6 md:block lg:pl-2 xl:pl-4">
-            <div className="relative ml-auto w-full max-w-[630px]">
+            <div className="hero-photo-enter relative ml-auto w-full max-w-[630px]">
               <div className="group relative aspect-[4/3] w-full overflow-hidden rounded-[3px] bg-[var(--bg-surface)]">
                 <Image
                   src={siteConfig.hero.mainPhoto.src}
@@ -136,8 +139,8 @@ export function Hero() {
                 />
               </div>
 
-              <figure className="relative -mt-14 ml-4 w-[144px] lg:-mt-16 lg:-ml-4 lg:w-[172px] xl:-mt-24 xl:-ml-12 xl:w-[202px]">
-                <div className="group relative aspect-[3/4] overflow-hidden rounded-[2px] border border-[var(--line-dark-strong)] bg-[var(--bg-surface)] shadow-[0_24px_50px_rgba(0,0,0,0.55)]">
+              <figure className="group relative -mt-14 ml-4 w-[144px] lg:-mt-16 lg:-ml-4 lg:w-[172px] xl:-mt-24 xl:-ml-12 xl:w-[202px]">
+                <div className="frame-lift relative aspect-[3/4] overflow-hidden rounded-[2px] border border-[var(--line-dark-strong)] bg-[var(--bg-surface)] shadow-[0_24px_50px_rgba(0,0,0,0.55)] hover:border-[var(--accent-iris)]/60">
                   <Image
                     src={siteConfig.hero.insetPhoto.src}
                     alt={siteConfig.hero.insetPhoto.alt}
@@ -146,7 +149,7 @@ export function Hero() {
                     className="photo-zoom object-cover object-center"
                   />
                 </div>
-                <figcaption className="mt-2 font-script text-[17px] leading-none text-[#d7cfe4] lg:text-[18px]">
+                <figcaption className="mt-2 font-script text-[17px] leading-none text-[#d7cfe4] transition-colors duration-150 group-hover:text-[var(--accent-iris)] lg:text-[18px]">
                   {siteConfig.hero.insetPhoto.caption}
                 </figcaption>
               </figure>
@@ -165,7 +168,7 @@ export function Hero() {
                 href={social.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[13px] text-[var(--fg-muted)] transition-colors duration-150 hover:text-[var(--accent-iris)] sm:text-[14px]"
+                className="link-editorial text-[13px] text-[var(--fg-muted)] hover:text-[var(--accent-iris)] sm:text-[14px]"
               >
                 {social.name}
               </a>
@@ -176,7 +179,7 @@ export function Hero() {
             <span>{siteConfig.brand.location}</span>
             <a
               href="#about"
-              className="hidden text-[var(--fg-chalk)] transition-colors duration-150 hover:text-[var(--accent-iris)] sm:inline"
+              className="link-editorial hidden text-[var(--fg-chalk)] hover:text-[var(--accent-iris)] sm:inline-flex"
             >
               Ниже о себе
             </a>

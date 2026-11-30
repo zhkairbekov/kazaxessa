@@ -1,6 +1,9 @@
+"use client";
+
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { siteConfig } from "@/config/site";
+import { PhotoReveal, Reveal } from "@/components/Reveal";
 
 export function CommunityBand() {
   return (
@@ -11,7 +14,7 @@ export function CommunityBand() {
       <div className="mx-auto max-w-[1380px] px-4 sm:px-6 md:px-8 lg:px-12">
         <div className="grid grid-cols-1 items-end gap-8 md:grid-cols-12 md:items-center md:gap-8 lg:items-end lg:gap-10">
           {/* Приглашение в Telegram-канал */}
-          <div className="md:col-span-6">
+          <Reveal className="md:col-span-6">
             <span className="font-script text-[25px] leading-none text-[var(--accent-iris)] sm:text-[28px]">
               {siteConfig.community.handwrittenNote}
             </span>
@@ -29,35 +32,41 @@ export function CommunityBand() {
                 href={siteConfig.community.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="pressable inline-flex w-full items-center justify-center gap-2.5 rounded-[3px] bg-[var(--fg-chalk)] px-6 py-3.5 text-[14px] font-semibold text-[#130f1a] hover:bg-[var(--accent-iris)] sm:w-auto sm:text-[15px]"
+                className="group pressable inline-flex w-full items-center justify-center gap-2.5 rounded-[3px] bg-[var(--fg-chalk)] px-6 py-3.5 text-[14px] font-semibold text-[#130f1a] hover:bg-[var(--accent-iris)] sm:w-auto sm:text-[15px]"
               >
                 <span>{siteConfig.community.ctaLabel}</span>
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                <ArrowUpRight
+                  className="icon-nudge-tr h-4 w-4"
+                  aria-hidden="true"
+                />
               </a>
             </div>
-          </div>
+          </Reveal>
 
           {/* Лента реальных моментов из канала */}
           <div className="md:col-span-6">
             <div className="grid grid-cols-3 items-end gap-2.5 sm:gap-4 lg:gap-5">
               {siteConfig.community.galleryStrip.map((item, idx) => (
-                <figure
+                <PhotoReveal
                   key={item.src}
+                  delay={idx * 0.06}
                   className={idx === 1 ? "mb-3 sm:mb-5 lg:mb-7" : ""}
                 >
-                  <div className="group relative aspect-[3/4] w-full overflow-hidden rounded-[2px] bg-[var(--bg-surface)]">
-                    <Image
-                      src={item.src}
-                      alt={item.alt}
-                      fill
-                      sizes="(max-width: 768px) 30vw, 220px"
-                      className="photo-zoom object-cover object-top"
-                    />
-                  </div>
-                  <figcaption className="mt-2 font-script text-[15px] leading-tight text-[#d7cfe4] sm:text-[18px] lg:text-[19px]">
-                    {item.caption}
-                  </figcaption>
-                </figure>
+                  <figure className="group">
+                    <div className="frame-lift relative aspect-[3/4] w-full overflow-hidden rounded-[2px] border border-transparent bg-[var(--bg-surface)] hover:border-[var(--line-dark-strong)]">
+                      <Image
+                        src={item.src}
+                        alt={item.alt}
+                        fill
+                        sizes="(max-width: 768px) 30vw, 220px"
+                        className="photo-zoom object-cover object-top"
+                      />
+                    </div>
+                    <figcaption className="mt-2 font-script text-[15px] leading-tight text-[#d7cfe4] transition-colors duration-150 group-hover:text-[var(--accent-iris)] sm:text-[18px] lg:text-[19px]">
+                      {item.caption}
+                    </figcaption>
+                  </figure>
+                </PhotoReveal>
               ))}
             </div>
           </div>
