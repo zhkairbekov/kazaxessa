@@ -1,4 +1,4 @@
-export type VideoCategory = "vlogs" | "horror" | "valorant" | "streams";
+export type VideoCategory = "vlogs" | "horror" | "valorant" | "cs2" | "streams";
 
 export interface CuratedVideo {
   id: string;

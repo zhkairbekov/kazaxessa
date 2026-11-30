@@ -5,7 +5,27 @@ function classifyVideo(title: string): {
   categoryLabel: string;
 } {
   const lower = title.toLowerCase();
-  if (lower.includes("valorant") || lower.includes("вайпер") || lower.includes("рейз") || lower.includes("рейне") || lower.includes("феникс")) {
+  if (
+    lower.includes("cs2") ||
+    lower.includes("cs 2") ||
+    lower.includes("cs:go") ||
+    lower.includes("фейсит") ||
+    lower.includes("faceit") ||
+    lower.includes("novaq") ||
+    lower.includes("pgl") ||
+    lower.includes("мажор") ||
+    lower.includes("major") ||
+    /\bкс2?\b/.test(lower)
+  ) {
+    return { category: "cs2", categoryLabel: "CS2" };
+  }
+  if (
+    lower.includes("valorant") ||
+    lower.includes("вайпер") ||
+    lower.includes("рейз") ||
+    lower.includes("рейне") ||
+    lower.includes("феникс")
+  ) {
     return { category: "valorant", categoryLabel: "Valorant" };
   }
   if (
@@ -13,7 +33,9 @@ function classifyVideo(title: string): {
     lower.includes("labyrinthine") ||
     lower.includes("фазм") ||
     lower.includes("dbd") ||
-    lower.includes("phasmophobia")
+    lower.includes("dead by daylight") ||
+    lower.includes("phasmophobia") ||
+    lower.includes("resident evil")
   ) {
     return { category: "horror", categoryLabel: "Хоррор" };
   }
@@ -32,10 +54,39 @@ function decodeXmlEntities(input: string): string {
     .replace(/&#39;/g, "'");
 }
 
+async function resolveBestThumbnail(
+  videoId: string,
+  rssThumb?: string
+): Promise<string> {
+  const candidates = [
+    `https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`,
+    `https://i.ytimg.com/vi/${videoId}/sddefault.jpg`,
+  ];
+
+  for (const url of candidates) {
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 2500);
+      const res = await fetch(url, {
+        method: "HEAD",
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (res.ok) {
+        return url;
+      }
+    } catch {
+      // Переходим к следующему разрешению превью
+    }
+  }
+
+  return rssThumb || `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+}
+
 /**
  * Загружает реальные видео из публичного Atom RSS-фида YouTube-канала
- * и аккуратно объединяет их с курируемой подборкой из siteConfig.
- * Не выдумывает статистику, просмотры или несуществующие ролики.
+ * и объединяет их с курируемой подборкой из siteConfig.
+ * Самый свежий новый ролик автоматически становится главным (#1).
  */
 export async function fetchYouTubeVideos(): Promise<{
   items: CuratedVideo[];
@@ -55,55 +106,83 @@ export async function fetchYouTubeVideos(): Promise<{
 
     const xml = await res.text();
     const entryMatches = xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g);
-    const merged: CuratedVideo[] = [];
-    const seen = new Set<string>();
 
-    // Сначала сохраняем курируемые элементы в заданном порядке, обновляя метаданные из RSS при совпадении
-    const rssById = new Map<string, { title: string; publishedAt: string }>();
+    const rssEntries: Array<{
+      id: string;
+      title: string;
+      publishedIso: string;
+      publishedAt: string;
+      rssThumb?: string;
+    }> = [];
 
     for (const match of entryMatches) {
       const block = match[1];
       const id = block.match(/<yt:videoId>([^<]+)<\/yt:videoId>/)?.[1]?.trim();
       const rawTitle = block.match(/<title>([^<]+)<\/title>/)?.[1]?.trim();
-      const published = block.match(/<published>([^<]+)<\/published>/)?.[1]?.trim();
+      const publishedIso =
+        block.match(/<published>([^<]+)<\/published>/)?.[1]?.trim() ?? "";
+      const rssThumb = block
+        .match(/<media:thumbnail[^>]+url="([^"]+)"/)?.[1]
+        ?.trim();
 
       if (!id || !rawTitle) continue;
-      rssById.set(id, {
+      rssEntries.push({
+        id,
         title: decodeXmlEntities(rawTitle),
-        publishedAt: published ? published.slice(0, 10) : "",
+        publishedIso,
+        publishedAt: publishedIso ? publishedIso.slice(0, 10) : "",
+        rssThumb,
       });
     }
 
-    for (const curated of siteConfig.videos.items) {
-      const live = rssById.get(curated.id);
-      seen.add(curated.id);
-      merged.push({
-        ...curated,
-        title: live?.title ?? curated.title,
-        publishedAt: live?.publishedAt || curated.publishedAt,
-      });
-    }
-
-    // Если на канале вышли новые ролики позже autoSyncAfter, добавляем их автоматически
+    const rssById = new Map(rssEntries.map((entry) => [entry.id, entry]));
+    const curatedIds = new Set(siteConfig.videos.items.map((v) => v.id));
     const excluded = new Set(siteConfig.youtube.excludedIds);
     const cutoffDate = siteConfig.youtube.autoSyncAfter;
 
-    for (const [id, info] of rssById.entries()) {
-      if (seen.has(id) || excluded.has(id)) continue;
-      if (info.publishedAt && info.publishedAt > cutoffDate) {
-        const cls = classifyVideo(info.title);
-        merged.unshift({
-          id,
-          title: info.title,
-          publishedAt: info.publishedAt,
+    // 1. Новые ролики, опубликованные после autoSyncAfter (сортируем от самого свежего к более раннему)
+    const freshRaw = rssEntries
+      .filter(
+        (entry) =>
+          !curatedIds.has(entry.id) &&
+          !excluded.has(entry.id) &&
+          entry.publishedAt > cutoffDate
+      )
+      .sort((a, b) => b.publishedIso.localeCompare(a.publishedIso));
+
+    const freshVideos: CuratedVideo[] = await Promise.all(
+      freshRaw.map(async (entry, index) => {
+        const cls = classifyVideo(entry.title);
+        const thumbnail = await resolveBestThumbnail(entry.id, entry.rssThumb);
+        return {
+          id: entry.id,
+          title: entry.title,
+          publishedAt: entry.publishedAt,
           category: cls.category,
           categoryLabel: cls.categoryLabel,
-          url: `https://www.youtube.com/watch?v=${id}`,
-          thumbnail: `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`,
-        });
-        seen.add(id);
+          url: `https://www.youtube.com/watch?v=${entry.id}`,
+          thumbnail,
+          featured: index === 0,
+        };
+      })
+    );
+
+    const hasFresh = freshVideos.length > 0;
+
+    // 2. Курируемые ролики из siteConfig (если появился свежий ролик, он забирает слот #1)
+    const curatedVideos: CuratedVideo[] = siteConfig.videos.items.map(
+      (curated) => {
+        const live = rssById.get(curated.id);
+        return {
+          ...curated,
+          title: live?.title ?? curated.title,
+          publishedAt: live?.publishedAt || curated.publishedAt,
+          featured: hasFresh ? false : curated.featured,
+        };
       }
-    }
+    );
+
+    const merged = [...freshVideos, ...curatedVideos];
 
     return {
       items: merged.length > 0 ? merged : [...siteConfig.videos.items],

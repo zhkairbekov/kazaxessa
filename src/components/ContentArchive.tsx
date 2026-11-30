@@ -13,16 +13,51 @@ import { formatRussianDate } from "@/lib/youtube";
 
 type FilterValue = "all" | VideoCategory;
 
-const filters: Array<{ value: FilterValue; label: string }> = [
-  { value: "all", label: "Всё" },
-  { value: "vlogs", label: "Влоги" },
-  { value: "horror", label: "Хорроры" },
-  { value: "valorant", label: "Valorant" },
+const allFilters: Array<{
+  value: FilterValue;
+  label: string;
+  alwaysShow?: boolean;
+}> = [
+  { value: "all", label: "Всё", alwaysShow: true },
+  { value: "vlogs", label: "Влоги", alwaysShow: true },
+  { value: "horror", label: "Хорроры", alwaysShow: true },
+  { value: "valorant", label: "Valorant", alwaysShow: true },
+  { value: "cs2", label: "CS2" },
+  { value: "streams", label: "Моменты" },
 ];
+
+function VideoThumb({
+  video,
+  sizes,
+}: {
+  video: CuratedVideo;
+  sizes: string;
+}) {
+  const [src, setSrc] = useState(video.thumbnail);
+  const fallback = `https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`;
+
+  return (
+    <Image
+      src={src}
+      alt={video.title}
+      fill
+      sizes={sizes}
+      onError={() => {
+        if (src !== fallback) setSrc(fallback);
+      }}
+      className="photo-zoom object-cover"
+    />
+  );
+}
 
 export function ContentArchive({ videos }: { videos: CuratedVideo[] }) {
   const [activeFilter, setActiveFilter] = useState<FilterValue>("all");
   const [playingVideo, setPlayingVideo] = useState<CuratedVideo | null>(null);
+
+  const presentCategories = new Set(videos.map((v) => v.category));
+  const filters = allFilters.filter(
+    (f) => f.alwaysShow || (f.value !== "all" && presentCategories.has(f.value))
+  );
 
   useEffect(() => {
     if (!playingVideo) return;
@@ -127,12 +162,10 @@ export function ContentArchive({ videos }: { videos: CuratedVideo[] }) {
                 onClick={() => setPlayingVideo(featured)}
                 className="group pressable relative aspect-video w-full overflow-hidden rounded-[3px] bg-[#0b0a0f] text-left lg:col-span-8"
               >
-                <Image
-                  src={featured.thumbnail}
-                  alt={featured.title}
-                  fill
+                <VideoThumb
+                  key={featured.id}
+                  video={featured}
                   sizes="(max-width: 1024px) 100vw, 860px"
-                  className="photo-zoom object-cover"
                 />
                 <div
                   aria-hidden="true"
@@ -191,12 +224,10 @@ export function ContentArchive({ videos }: { videos: CuratedVideo[] }) {
                     onClick={() => setPlayingVideo(highlightLarge)}
                     className="group pressable relative block aspect-video w-full overflow-hidden rounded-[3px] bg-[#0b0a0f] text-left"
                   >
-                    <Image
-                      src={highlightLarge.thumbnail}
-                      alt={highlightLarge.title}
-                      fill
+                    <VideoThumb
+                      key={highlightLarge.id}
+                      video={highlightLarge}
                       sizes="(max-width: 1024px) 100vw, 620px"
-                      className="photo-zoom object-cover"
                     />
                     <span className="absolute right-3.5 bottom-3.5 inline-flex h-10 w-10 items-center justify-center rounded-[3px] bg-[#0d0c10]/85 text-[var(--fg-chalk)] transition-colors group-hover:bg-[var(--accent-iris)] group-hover:text-[#130f1a]">
                       <Play className="h-4 w-4 fill-current" aria-hidden="true" />
@@ -238,12 +269,9 @@ export function ContentArchive({ videos }: { videos: CuratedVideo[] }) {
                         onClick={() => setPlayingVideo(video)}
                         className="group pressable relative col-span-5 aspect-video overflow-hidden rounded-[2px] bg-[#0b0a0f]"
                       >
-                        <Image
-                          src={video.thumbnail}
-                          alt={video.title}
-                          fill
+                        <VideoThumb
+                          video={video}
                           sizes="(max-width: 768px) 42vw, 260px"
-                          className="photo-zoom object-cover"
                         />
                         <span className="absolute right-2 bottom-2 inline-flex h-7 w-7 items-center justify-center rounded-[2px] bg-[#0d0c10]/85 text-[var(--fg-chalk)] transition-colors group-hover:bg-[var(--accent-iris)] group-hover:text-[#130f1a]">
                           <Play className="h-3 w-3 fill-current" aria-hidden="true" />
@@ -293,12 +321,9 @@ export function ContentArchive({ videos }: { videos: CuratedVideo[] }) {
                       onClick={() => setPlayingVideo(video)}
                       className="pressable relative block aspect-video w-full overflow-hidden rounded-[2px] bg-[#0b0a0f]"
                     >
-                      <Image
-                        src={video.thumbnail}
-                        alt={video.title}
-                        fill
+                      <VideoThumb
+                        video={video}
                         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 410px"
-                        className="photo-zoom object-cover"
                       />
                     </button>
                     <div className="mt-3.5 flex items-baseline justify-between gap-3">
@@ -336,12 +361,9 @@ export function ContentArchive({ videos }: { videos: CuratedVideo[] }) {
                   onClick={() => setPlayingVideo(video)}
                   className="pressable relative block aspect-video w-full overflow-hidden rounded-[3px] bg-[#0b0a0f]"
                 >
-                  <Image
-                    src={video.thumbnail}
-                    alt={video.title}
-                    fill
+                  <VideoThumb
+                    video={video}
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 410px"
-                    className="photo-zoom object-cover"
                   />
                   <span className="absolute right-3 bottom-3 inline-flex h-9 w-9 items-center justify-center rounded-[3px] bg-[#0d0c10]/85 text-[var(--fg-chalk)] transition-colors group-hover:bg-[var(--accent-iris)] group-hover:text-[#130f1a]">
                     <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
