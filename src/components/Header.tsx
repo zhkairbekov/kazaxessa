@@ -47,7 +47,7 @@ export function Header() {
             : "border-b border-transparent bg-transparent"
         }`}
       >
-        <div className="mx-auto flex h-16 max-w-[1380px] items-center justify-between px-5 sm:px-8 lg:px-12">
+        <div className="mx-auto flex h-15 max-w-[1380px] items-center justify-between px-4 sm:h-16 sm:px-6 md:px-8 lg:px-12">
           <div className="flex items-center gap-3.5">
             <a
               href="#top"
