@@ -1,36 +1,65 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# kazaxessa — Персональный сайт
 
-## Getting Started
+Персональный адаптивный сайт стримерши **Kazaxessa (Айя, Team NOVAQ)** на Next.js 16, React 19, TypeScript, Tailwind CSS v4 и Framer Motion.
 
-First, run the development server:
+## Быстрый старт
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Откройте [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Как редактировать контент
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Весь контент, ссылки, фотографии, тексты кнопок, факты и подборка YouTube-видео централизованы в одном файле:
 
-## Learn More
+- [`src/config/site.ts`](src/config/site.ts)
 
-To learn more about Next.js, take a look at the following resources:
+Чтобы заменить фотографии:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Положите новые изображения в `public/images/kazaxessa/`.
+2. Обновите пути и `alt`-описания в `src/config/site.ts`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Чтобы обновить палитру, измените CSS-переменные в `src/app/globals.css` (`:root`) и зеркальные значения в `siteConfig.palette`.
 
-## Deploy on Vercel
+## Интеграция Twitch LIVE-статуса и плеера
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Встроенный плеер Twitch работает **сразу из коробки** (хост `parent` подставляется автоматически из `window.location.hostname`).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Чтобы сайт также отображал реальный индикатор **«В эфире»** и актуальное название трансляции/игры (без фейкового статуса):
+
+1. Создайте бесплатное приложение в [Twitch Developer Console](https://dev.twitch.tv/console/apps).
+2. Скопируйте `.env.example` в `.env.local` и заполните ключи:
+
+```env
+TWITCH_CLIENT_ID=ваш_client_id
+TWITCH_CLIENT_SECRET=ваш_client_secret
+NEXT_PUBLIC_SITE_URL=https://ваш-домен.kz
+```
+
+3. Если сайт доступен на нескольких доменах, укажите их через запятую в `NEXT_PUBLIC_TWITCH_PARENTS`.
+
+Если ключи не указаны, сайт корректно работает без ложного индикатора LIVE и даёт открыть плеер Twitch в один клик.
+
+## Интеграция YouTube
+
+Секция «Видео и моменты» объединяет курируемый список из `src/config/site.ts` с официальным публичным RSS-фидом канала `UCc3hjQ6iQe-TbrqTlrAgDZw` — новые видео подтягиваются автоматически без API-ключей, а при недоступности сети используется локальный список.
+
+## Деплой на Netlify
+
+Проект настроен для zero-config деплоя на Netlify (через официальный автообновляемый OpenNext runtime `@netlify/plugin-nextjs`):
+
+1. В Netlify нажмите **Add new project → Import an existing project** и подключите этот репозиторий.
+2. Настройки сборки подтянутся автоматически из `netlify.toml` (`npm run build`, publish `.next`, `NODE_VERSION = 22`).
+3. Изображения `next/image` (включая превью YouTube) автоматически оптимизируются через Netlify Image CDN, а API-роуты `/api/twitch` и `/api/youtube` разворачиваются как Netlify Functions.
+4. Встроенный плеер Twitch автоматически подставляет текущий домен (`*.netlify.app`, Deploy Preview или ваш кастомный домен) в параметр `parent`.
+5. Опционально: для реального статуса «В эфире» добавьте в **Project configuration → Environment variables** переменные `TWITCH_CLIENT_ID` и `TWITCH_CLIENT_SECRET` (область видимости: **Functions** и **Builds**, отметьте как **Contains secret values**) и запустите повторный деплой (изменения переменных на Netlify применяются после нового билда).
+
+## Продакшен-сборка
+
+```bash
+npm run build
+npm run start
+```
