@@ -72,7 +72,7 @@ export function About() {
                     className="photo-zoom object-cover object-center"
                   />
                 </div>
-                <figcaption className="mt-2.5 text-[13px] text-[var(--fg-ink-muted)]">
+                <figcaption className="mt-2.5 font-script text-[20px] leading-none text-[#4c425e]">
                   {siteConfig.about.photos.primary.caption}
                 </figcaption>
               </motion.figure>
@@ -89,7 +89,7 @@ export function About() {
                       className="photo-zoom object-cover object-[50%_25%]"
                     />
                   </div>
-                  <figcaption className="mt-2 text-[13px] text-[var(--fg-ink-muted)]">
+                  <figcaption className="mt-2.5 font-script text-[20px] leading-none text-[#4c425e]">
                     {siteConfig.about.photos.secondary.caption}
                   </figcaption>
                 </figure>

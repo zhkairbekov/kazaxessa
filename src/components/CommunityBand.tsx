@@ -54,7 +54,7 @@ export function CommunityBand() {
                       className="photo-zoom object-cover object-top"
                     />
                   </div>
-                  <figcaption className="mt-2 text-[12px] text-[var(--fg-muted)] sm:text-[13px]">
+                  <figcaption className="mt-2.5 font-script text-[18px] leading-none text-[#d7cfe4] sm:text-[19px]">
                     {item.caption}
                   </figcaption>
                 </figure>
