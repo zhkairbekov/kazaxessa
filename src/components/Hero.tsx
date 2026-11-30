@@ -86,9 +86,6 @@ export function Hero() {
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0d0c10]/80 via-transparent to-transparent"
                 />
-                <span className="absolute right-2 bottom-1.5 left-2 font-script text-[15px] leading-tight text-[#ebe4f7]">
-                  NOVAQ #{siteConfig.brand.jerseyNumber}
-                </span>
               </div>
             </div>
 

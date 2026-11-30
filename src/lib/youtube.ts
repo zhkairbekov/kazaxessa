@@ -11,7 +11,6 @@ function classifyVideo(title: string): {
     lower.includes("cs:go") ||
     lower.includes("фейсит") ||
     lower.includes("faceit") ||
-    lower.includes("novaq") ||
     lower.includes("pgl") ||
     lower.includes("мажор") ||
     lower.includes("major") ||

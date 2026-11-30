@@ -1,6 +1,6 @@
 # kazaxessa — Персональный сайт
 
-Персональный адаптивный сайт стримерши **Kazaxessa (Айя, Team NOVAQ)** на Next.js 16, React 19, TypeScript, Tailwind CSS v4 и Framer Motion.
+Персональный адаптивный сайт стримерши **Kazaxessa (Айя)** на Next.js 16, React 19, TypeScript, Tailwind CSS v4 и Framer Motion.
 
 ## Быстрый старт
 

@@ -48,7 +48,6 @@ export const siteConfig = {
     displayTitle: "KAZAXESSA",
     realName: "Айя",
     jerseyNumber: "18",
-    team: "Team NOVAQ",
     location: "Актобе — Астана, Казахстан",
     copyrightYear: "2026",
   },
@@ -56,7 +55,7 @@ export const siteConfig = {
   seo: {
     title: "kazaxessa — Айя | Стримы, CS2, Valorant и личное пространство",
     description:
-      "Персональный сайт стримерши Kazaxessa (Айя, Team NOVAQ). Прямые эфиры на Twitch, видео с YouTube, Telegram-сообщество и поддержка стримов.",
+      "Персональный сайт стримерши Kazaxessa (Айя). Прямые эфиры на Twitch, видео с YouTube, Telegram-сообщество и поддержка стримов.",
     ogImage: "/images/kazaxessa/hero-stream.jpg",
     locale: "ru_RU",
   },
@@ -104,7 +103,7 @@ export const siteConfig = {
     launchPlayerCta: "Открыть плеер здесь",
     openTwitchCta: "Смотреть на Twitch",
     offlineBackdrop: "/images/kazaxessa/arena-novaq-front.jpg",
-    offlineBackdropAlt: "Айя (kazaxessa) на арене PGL Astana в джерси Team NOVAQ",
+    offlineBackdropAlt: "Айя (kazaxessa) на арене PGL Astana в джерси #18",
   },
 
   youtube: {
@@ -118,7 +117,7 @@ export const siteConfig = {
   },
 
   hero: {
-    signature: "Айя, Team NOVAQ",
+    signature: "Айя",
     lead: "CS2, Valorant и ночные хорроры в прямом эфире. Живые стримы из Астаны — без наигранности, с киберспортом и своим настроением.",
     primaryCta: {
       label: "Смотреть Twitch",
@@ -136,8 +135,8 @@ export const siteConfig = {
     },
     insetPhoto: {
       src: "/images/kazaxessa/arena-jersey-back.jpg",
-      alt: "Джерси Team NOVAQ с ником kazaxessa и номером 18 на арене PGL Astana",
-      caption: "Team NOVAQ #18 — арена",
+      alt: "Джерси #18 с ником kazaxessa на арене PGL Astana",
+      caption: "#18 — арена",
       width: 600,
       height: 800,
     },
@@ -146,14 +145,13 @@ export const siteConfig = {
   about: {
     heading: "Кто за экраном",
     paragraphs: [
-      "Меня зовут Айя. Я из Казахстана, участница CS2-команды Team NOVAQ и стримерша на Twitch.",
-      "На эфирах играю в CS2 и Valorant, катаю турнирные и шоу-матчи, а вечером часто переходим в Dead by Daylight, Phasmophobia, Escape the Backrooms или просто смотрим матчи и фильмы вместе с чатом.",
+      "Меня зовут Айя. Я из Казахстана, стримерша на Twitch.",
+      "На эфирах играю в CS2 и Valorant, катаю турнирные и шоу-матчи, а вечером часто переходим в Dead by Daylight, Phasmophobia, Escape the Backrooms или просто смотрим фильмы вместе с чатом.",
       "Это место — не витрина и не пресс-кит. Здесь собрано всё, чем я живу: стримы, видео на память, соцсети и ссылка в наш Telegram.",
     ],
     facts: [
       { label: "Имя", value: "Айя (kazaxessa)" },
       { label: "География", value: "Актобе — Астана, Казахстан" },
-      { label: "Команда", value: "Team NOVAQ, джерси #18" },
       { label: "Основные игры", value: "CS2, Valorant, Dead by Daylight, кооп-хорроры" },
     ] satisfies VerifiedFact[],
     photos: {
@@ -343,7 +341,7 @@ export const siteConfig = {
     galleryStrip: [
       {
         src: "/images/kazaxessa/arena-novaq-smile.jpg",
-        alt: "Айя на арене PGL Astana в джерси Team NOVAQ",
+        alt: "Айя на арене PGL Astana в джерси #18",
         caption: "PGL Astana",
       },
       {
