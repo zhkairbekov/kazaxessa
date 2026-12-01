@@ -23,7 +23,7 @@ export function Footer() {
                 {siteConfig.brand.nickname}
               </a>
               <p className="mt-1 text-[13px] text-[var(--fg-muted)]">
-                {siteConfig.brand.realName}, {siteConfig.brand.team}
+                {siteConfig.brand.realName}
               </p>
             </div>
 
@@ -83,7 +83,7 @@ export function Footer() {
               {siteConfig.brand.nickname}
             </a>
             <p className="mt-2 text-[14px] text-[var(--fg-muted)]">
-              {siteConfig.brand.realName}, {siteConfig.brand.team}
+              {siteConfig.brand.realName}
             </p>
           </div>
 

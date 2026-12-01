@@ -269,6 +269,22 @@ body {
   transition: transform 420ms var(--ease-out);
 }
 
+/* SocialIndex preview crossfade */
+.social-preview-image {
+  opacity: 0;
+  transform: scale(1.03);
+  transition:
+    opacity 320ms var(--ease-out),
+    transform 460ms var(--ease-out);
+  will-change: opacity, transform;
+  pointer-events: none;
+}
+
+.social-preview-image[data-active="true"] {
+  opacity: 1;
+  transform: scale(1);
+}
+
 /* Reduced motion: gentler opacity transitions, zero spatial movement */
 @media (prefers-reduced-motion: reduce) {
   .hero-stagger,
@@ -286,6 +302,7 @@ body {
 
   .photo-zoom,
   .photo-zoom-subtle,
+  .social-preview-image,
   .icon-nudge-tr,
   .icon-nudge-up,
   .play-badge,

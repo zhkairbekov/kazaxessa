@@ -108,7 +108,7 @@ export const siteConfig = {
       "Плеер можно открыть прямо здесь — когда эфир запустится, поток подхватится автоматически. Анонсы и время старта всегда сначала выходят в Telegram.",
     launchPlayerCta: "Открыть плеер здесь",
     openTwitchCta: "Смотреть на Twitch",
-    offlineBackdrop: "/images/kazaxessa/arena-novaq-front.jpg",
+    offlineBackdrop: "/images/kazaxessa/arena-front.jpg",
     offlineBackdropAlt: "Айя (kazaxessa) на арене PGL Astana в джерси #18",
   },
 
@@ -346,7 +346,7 @@ export const siteConfig = {
     handwrittenNote: "заходи, тут свои ♡",
     galleryStrip: [
       {
-        src: "/images/kazaxessa/arena-novaq-smile.jpg",
+        src: "/images/kazaxessa/arena-smile.jpg",
         alt: "Айя на арене PGL Astana в джерси #18",
         caption: "PGL Astana",
       },
