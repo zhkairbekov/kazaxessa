@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import { cacheLife } from "next/cache";
 import { About } from "@/components/About";
 import { CommunityBand } from "@/components/CommunityBand";
 import { ContentArchive } from "@/components/ContentArchive";
@@ -13,10 +12,8 @@ import { TwitchTheater } from "@/components/TwitchTheater";
 import { siteConfig } from "@/config/site";
 import { fetchYouTubeVideos } from "@/lib/youtube";
 
+// В статическом экспорте выполняется один раз во время `next build`
 async function CachedContentArchive() {
-  "use cache";
-  cacheLife("hours");
-
   const { items } = await fetchYouTubeVideos();
   return <ContentArchive videos={items} />;
 }

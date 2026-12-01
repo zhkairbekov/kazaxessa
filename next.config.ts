@@ -1,9 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Статический экспорт (SPA): `next build` собирает готовый сайт в папку `out/`,
+  // которую можно залить на любой обычный хостинг (Apache/Nginx) без Node.js.
+  output: "export",
   images: {
+    // Оптимизация картинок требует сервер — в статике отдаём файлы как есть
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: "https",
