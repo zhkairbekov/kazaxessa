@@ -103,7 +103,7 @@ export function About() {
                         />
                       </div>
                     </div>
-                    <figcaption className="mt-2 text-right font-script text-[18px] leading-none text-[#4c425e] sm:text-[20px]">
+                    <figcaption className="mt-2 text-right font-script text-[18px] leading-none text-[#4c425e] sm:text-[20px] p-[10px]">
                       {siteConfig.about.photos.fanart.caption}
                     </figcaption>
                   </figure>
