@@ -16,7 +16,7 @@ on:
     branches: [main]
   pull_request:            # build-only check, no deploy
   schedule:
-    - cron: "17 3 * * *"   # daily rebuild: fresh YouTube RSS and FACEIT stats (runs on default branch only)
+    - cron: "17 */2 * * *"   # every 2 hours at :17 UTC (00:17, 02:17 ... = 05:17, 07:17 ... Atyrau): fresh YouTube RSS and FACEIT stats (default branch only)
   workflow_dispatch:
     inputs:
       dry_run:
@@ -32,9 +32,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -51,7 +51,7 @@ jobs:
       - name: Check export
         run: test -f out/index.html && test -f out/.htaccess
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: site
           path: out/
@@ -64,7 +64,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: site
           path: out
@@ -77,10 +77,28 @@ jobs:
           FTP_HOST: ${{ secrets.FTP_HOST }}
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
           LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}   # read by lftp --env-password, never printed
+          # Optional: SHA1 fingerprint of the FTP server certificate (from the lftp error),
+          # trusts exactly this cert when its name doesn't match FTP_HOST. Must be updated when the cert is renewed.
+          FTP_CERT_FINGERPRINT: ${{ vars.FTP_CERT_FINGERPRINT }}
           DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
         run: |
           set -euo pipefail
+          missing=""
+          [ -n "$FTP_HOST" ]      || missing="$missing FTP_HOST"
+          [ -n "$FTP_USERNAME" ]  || missing="$missing FTP_USERNAME"
+          [ -n "$LFTP_PASSWORD" ] || missing="$missing FTP_PASSWORD"
+          if [ -n "$missing" ]; then
+            echo "::error::Empty secrets:$missing. Add them under Settings -> Secrets and variables -> Actions -> Secrets (repository secrets or the 'production' environment)."
+            exit 1
+          fi
+
           REMOTE=/   # FTP user is jailed in /httpdocs, so / is the site root
+
+          PIN=""
+          if [ -n "${FTP_CERT_FINGERPRINT:-}" ]; then
+            PIN="set ssl:verify-certificate/${FTP_CERT_FINGERPRINT} no"
+            echo "Pinned FTP certificate: ${FTP_CERT_FINGERPRINT}"
+          fi
 
           if [ "$DRY_RUN" = "true" ]; then
             DRY="--dry-run"
@@ -95,6 +113,7 @@ jobs:
           set ftp:ssl-force true
           set ftp:ssl-protect-data true
           set ssl:verify-certificate true
+          $PIN
           set net:timeout 20
           set net:max-retries 3
           set net:reconnect-interval-base 5
