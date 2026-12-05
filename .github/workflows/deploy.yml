@@ -1,0 +1,119 @@
+# Build (next build -> out/) on GitHub Actions and upload over FTPS to PS.kz (Plesk).
+#
+# Secrets (Settings -> Secrets and variables -> Actions):
+#   FTP_HOST        hostname from Plesk "Информация о подключении" (preferably the server hostname)
+#   FTP_USERNAME    dedicated FTP user whose home directory is /httpdocs
+#   FTP_PASSWORD    its password
+#   FACEIT_API_KEY  optional, used at build time only
+# Variables (same page, "Variables" tab), optional:
+#   NEXT_PUBLIC_SITE_URL        defaults to https://kazaxessa.kz
+#   NEXT_PUBLIC_TWITCH_PARENTS  e.g. kazaxessa.kz,www.kazaxessa.kz
+
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:            # build-only check, no deploy
+  schedule:
+    - cron: "17 3 * * *"   # daily rebuild: fresh YouTube RSS and FACEIT stats (runs on default branch only)
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Show what would be uploaded/deleted without changing the server"
+        type: boolean
+        default: false
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run build
+        env:
+          NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL || 'https://kazaxessa.kz' }}
+          NEXT_PUBLIC_TWITCH_PARENTS: ${{ vars.NEXT_PUBLIC_TWITCH_PARENTS }}
+          FACEIT_API_KEY: ${{ secrets.FACEIT_API_KEY }}
+          NEXT_TELEMETRY_DISABLED: 1
+
+      - name: Check export
+        run: test -f out/index.html && test -f out/.htaccess
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: out/
+          include-hidden-files: true   # keep .htaccess
+          retention-days: 7
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: out
+
+      - name: Install lftp
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+
+      - name: Upload over FTPS
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}   # read by lftp --env-password, never printed
+          DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
+        run: |
+          set -euo pipefail
+          REMOTE=/   # FTP user is jailed in /httpdocs, so / is the site root
+
+          if [ "$DRY_RUN" = "true" ]; then
+            DRY="--dry-run"
+            SWITCH="echo '[dry-run] would upload root *.html and *.txt'"
+          else
+            DRY=""
+            SWITCH="mput -O $REMOTE out/*.html out/*.txt"
+          fi
+
+          lftp --env-password -u "$FTP_USERNAME" "$FTP_HOST" <<EOF
+          set cmd:fail-exit true
+          set ftp:ssl-force true
+          set ftp:ssl-protect-data true
+          set ssl:verify-certificate true
+          set net:timeout 20
+          set net:max-retries 3
+          set net:reconnect-interval-base 5
+
+          # 1) Everything except root pages (index.html, 404.html) and their RSC payloads
+          #    (index.txt, __next.*.txt). The live site keeps working:
+          #    /_next/static chunks are hashed, so new files sit next to the old ones.
+          mirror --reverse --verbose --parallel=4 --no-perms $DRY \
+                 --exclude '^[^/]+\.(html|txt)$' \
+                 out/ $REMOTE
+
+          # 2) Switch the site to the new build: root pages + RSC payloads
+          $SWITCH
+
+          # 3) Remove files that are no longer in the build (old chunks, Plesk default page).
+          #    .well-known is kept for Let's Encrypt.
+          mirror --reverse --delete --only-missing --verbose --no-perms $DRY \
+                 --exclude-glob .well-known/ \
+                 out/ $REMOTE
+
+          bye
+          EOF
