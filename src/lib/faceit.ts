@@ -130,7 +130,7 @@ async function fetchViaOpenApi(
   const headers = { Authorization: `Bearer ${apiKey}` };
   const playerRes = await fetch(
     `https://open.faceit.com/data/v4/players?nickname=${encodeURIComponent(nickname)}`,
-    { headers, signal: AbortSignal.timeout(5000), cache: "no-store" },
+    { headers, signal: AbortSignal.timeout(5000) },
   );
 
   if (!playerRes.ok) return null;
@@ -149,7 +149,7 @@ async function fetchViaOpenApi(
     try {
       const statsRes = await fetch(
         `https://open.faceit.com/data/v4/players/${encodeURIComponent(player.player_id)}/stats/cs2`,
-        { headers, signal: AbortSignal.timeout(4000), cache: "no-store" },
+        { headers, signal: AbortSignal.timeout(4000) },
       );
       if (statsRes.ok) {
         const stats = (await statsRes.json()) as OpenFaceitStatsResponse;
@@ -205,7 +205,6 @@ async function fetchViaPublicProfile(nickname: string): Promise<FaceitProfileDat
         Accept: "application/json",
       },
       signal: AbortSignal.timeout(5000),
-      cache: "no-store",
     },
   );
 

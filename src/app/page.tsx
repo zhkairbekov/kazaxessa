@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import { cacheLife } from "next/cache";
 import { About } from "@/components/About";
 import { CommunityBand } from "@/components/CommunityBand";
 import { ContentArchive } from "@/components/ContentArchive";
@@ -11,12 +10,17 @@ import { SocialIndex } from "@/components/SocialIndex";
 import { TwitchStatusProvider } from "@/components/TwitchStatusProvider";
 import { TwitchTheater } from "@/components/TwitchTheater";
 import { siteConfig } from "@/config/site";
+import { fetchFaceitProfile } from "@/lib/faceit";
 import { fetchYouTubeVideos } from "@/lib/youtube";
 
-async function CachedContentArchive() {
-  "use cache";
-  cacheLife("hours");
+// В статическом экспорте выполняется один раз во время `next build`
+async function StaticAbout() {
+  const faceitProfile = await fetchFaceitProfile();
+  return <About faceitProfile={faceitProfile} />;
+}
 
+// В статическом экспорте выполняется один раз во время `next build`
+async function CachedContentArchive() {
   const { items } = await fetchYouTubeVideos();
   return <ContentArchive videos={items} />;
 }
@@ -35,7 +39,9 @@ export default function HomePage() {
 
       <main id="main-content">
         <Hero />
-        <About />
+        <Suspense fallback={<About />}>
+          <StaticAbout />
+        </Suspense>
         <TwitchTheater />
         <Suspense
           fallback={<ContentArchive videos={[...siteConfig.videos.items]} />}

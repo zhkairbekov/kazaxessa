@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import {
   buildFallbackFaceitProfile,
@@ -81,32 +80,12 @@ function LevelRing({
   );
 }
 
-export function FaceitBadge() {
-  const [profile, setProfile] = useState<FaceitProfileData>(
-    buildFallbackFaceitProfile,
-  );
-
-  useEffect(() => {
-    let active = true;
-
-    async function load() {
-      try {
-        const res = await fetch("/api/faceit", { cache: "no-store" });
-        if (!res.ok) return;
-        const data = (await res.json()) as FaceitProfileData;
-        if (active && typeof data.elo === "number" && typeof data.level === "number") {
-          setProfile(data);
-        }
-      } catch {
-        // Оставляем fallback-данные
-      }
-    }
-
-    load();
-    return () => {
-      active = false;
-    };
-  }, []);
+export function FaceitBadge({
+  initialProfile,
+}: {
+  initialProfile?: FaceitProfileData;
+}) {
+  const profile = initialProfile ?? buildFallbackFaceitProfile();
 
   const levelColor = getFaceitLevelColor(profile.level);
   const formattedElo = new Intl.NumberFormat("ru-RU").format(profile.elo);

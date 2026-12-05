@@ -4,8 +4,13 @@ import Image from "next/image";
 import { siteConfig } from "@/config/site";
 import { FaceitBadge } from "@/components/FaceitBadge";
 import { PhotoReveal, Reveal } from "@/components/Reveal";
+import type { FaceitProfileData } from "@/lib/faceit";
 
-export function About() {
+export function About({
+  faceitProfile,
+}: {
+  faceitProfile?: FaceitProfileData;
+}) {
   return (
     <section
       id="about"
@@ -46,7 +51,7 @@ export function About() {
                 ))}
               </dl>
 
-              <FaceitBadge />
+              <FaceitBadge initialProfile={faceitProfile} />
             </Reveal>
           </div>
 
