@@ -92,6 +92,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       siteConfig.links.instagram,
       siteConfig.links.youtube,
       siteConfig.links.telegram,
+      siteConfig.links.faceit,
     ],
   };
 

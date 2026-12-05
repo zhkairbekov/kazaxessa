@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { siteConfig } from "@/config/site";
+import { FaceitBadge } from "@/components/FaceitBadge";
 import { PhotoReveal, Reveal } from "@/components/Reveal";
 
 export function About() {
@@ -44,6 +45,8 @@ export function About() {
                   </div>
                 ))}
               </dl>
+
+              <FaceitBadge />
             </Reveal>
           </div>
 

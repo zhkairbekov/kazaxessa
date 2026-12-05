@@ -89,8 +89,21 @@ export const siteConfig = {
     instagram: "https://www.instagram.com/kazaxessa/",
     youtube: "https://www.youtube.com/channel/UCc3hjQ6iQe-TbrqTlrAgDZw",
     telegram: "https://t.me/kazaxessa",
+    faceit: "https://www.faceit.com/ru/players/kazaxessa",
     donationalerts: "https://www.donationalerts.com/r/kazaxessa",
     kzdon: "https://kzdon.kz/kazaxessa",
+  },
+
+  faceit: {
+    nickname: "kazaxessa",
+    profileUrl: "https://www.faceit.com/ru/players/kazaxessa",
+    game: "CS2",
+    fallback: {
+      level: 5,
+      elo: 1114,
+      region: "EU",
+      country: "KZ",
+    },
   },
 
   twitch: {
